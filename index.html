@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>五月天极限二选一</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background: #f5f5f5; min-height: 100vh; overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.navbar {
+  background: linear-gradient(135deg, #1a237e, #283593);
+  color: #fff; padding: 12px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.navbar-title { font-size: 16px; font-weight: 600; text-align: center; flex: 1; }
+.navbar-back { font-size: 14px; cursor: pointer; padding: 4px 8px; border-radius: 4px; }
+.navbar-back:active { background: rgba(255,255,255,0.2); }
+.page { display: none; min-height: 100vh; padding-bottom: 40px; }
+.page.active { display: block; }
+
+/* 首页 */
+.home-hero {
+  background: linear-gradient(135deg, #1a237e 0%, #303f9f 50%, #3949ab 100%);
+  padding: 40px 20px 30px; text-align: center; color: #fff;
+}
+.home-hero h1 { font-size: 26px; margin-bottom: 8px; letter-spacing: 2px; }
+.home-hero .subtitle { font-size: 14px; opacity: 0.85; margin-bottom: 20px; }
+.home-hero .tag { display: inline-block; background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; font-size: 12px; margin: 0 4px 8px; }
+.home-stats { display: flex; justify-content: center; gap: 24px; margin-top: 20px; font-size: 13px; opacity: 0.9; }
+.home-stats span { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.home-stats .num { font-size: 22px; font-weight: 700; }
+.album-list { padding: 16px; }
+.album-card { background: #fff; border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); display: flex; align-items: center; gap: 12px; }
+.album-icon { width: 44px; height: 44px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.album-info { flex: 1; }
+.album-name { font-size: 15px; font-weight: 600; color: #333; }
+.album-meta { font-size: 12px; color: #999; margin-top: 2px; }
+.album-arrow { color: #ccc; font-size: 14px; }
+.start-btn { display: block; width: calc(100% - 32px); margin: 20px 16px; padding: 14px; background: linear-gradient(135deg, #1a237e, #3949ab); color: #fff; border: none; border-radius: 24px; font-size: 16px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(26,35,126,0.3); }
+.start-btn:active { transform: scale(0.97); }
+
+/* 对决页 */
+.progress-bar { height: 3px; background: #e0e0e0; width: 100%; }
+.progress-fill { height: 100%; background: #1a237e; transition: width .4s ease; }
+.battle-container { padding: 20px 16px; }
+.battle-round-info { text-align: center; margin-bottom: 20px; font-size: 13px; color: #666; }
+.vs-card { display: flex; gap: 12px; align-items: stretch; margin-bottom: 24px; }
+.song-option { flex: 1; background: #fff; border-radius: 16px; padding: 24px 12px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08); cursor: pointer; transition: all .2s; border: 3px solid transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 140px; }
+.song-option:active { transform: scale(0.96); }
+.song-option.selected { border-color: #1a237e; background: #e8eaf6; transform: scale(1.03); }
+.song-option .album-tag { font-size: 10px; background: #e8eaf6; color: #3949ab; padding: 2px 8px; border-radius: 10px; margin-bottom: 8px; }
+.song-option .song-name { font-size: 16px; font-weight: 600; color: #333; line-height: 1.4; }
+.vs-divider { display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: #1a237e; flex-shrink: 0; width: 32px; }
+.bye-card { background: #fff; border-radius: 16px; padding: 20px; text-align: center; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.bye-card .song-name { font-size: 16px; font-weight: 600; color: #333; margin-bottom: 8px; }
+.bye-card .bye-text { font-size: 13px; color: #999; }
+.next-btn { display: block; width: 100%; padding: 14px; background: #1a237e; color: #fff; border: none; border-radius: 24px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all .2s; }
+.next-btn:disabled { background: #ccc; cursor: not-allowed; }
+.next-btn:active:not(:disabled) { transform: scale(0.97); }
+
+/* 结果页 */
+.result-hero { background: linear-gradient(135deg, #1a237e 0%, #303f9f 50%, #3949ab 100%); padding: 40px 20px 30px; text-align: center; color: #fff; }
+.crown { font-size: 48px; margin-bottom: 12px; }
+.champion-name { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+.champion-album { font-size: 14px; opacity: 0.85; margin-bottom: 20px; }
+.result-section { padding: 16px; }
+.result-section h3 { font-size: 15px; font-weight: 600; color: #333; margin-bottom: 12px; }
+.album-champion-card { background: #fff; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.album-champion-card .rank { width: 24px; height: 24px; border-radius: 50%; background: #e8eaf6; color: #3949ab; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+.album-champion-card .rank.gold { background: #fff8e1; color: #f9a825; }
+.album-champion-card .info { flex: 1; }
+.album-champion-card .song { font-size: 14px; font-weight: 600; color: #333; }
+.album-champion-card .album { font-size: 11px; color: #999; margin-top: 1px; }
+.history-songs { display: flex; flex-wrap: wrap; gap: 6px; }
+.history-chip { font-size: 11px; background: #f5f5f5; color: #666; padding: 3px 8px; border-radius: 10px; }
+.restart-btn, .bracket-btn { display: block; width: calc(100% - 32px); margin: 12px 16px; padding: 12px; border-radius: 24px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.bracket-btn { background: linear-gradient(135deg, #1a237e, #3949ab); color: #fff; border: none; box-shadow: 0 4px 12px rgba(26,35,126,0.25); }
+.bracket-btn:active { transform: scale(0.97); }
+.restart-btn { background: #fff; color: #1a237e; border: 2px solid #1a237e; }
+.restart-btn:active { background: #e8eaf6; }
+
+/* ========== 统一路线图 ========== */
+.bracket-viewport {
+  overflow: auto; -webkit-overflow-scrolling: touch;
+  background: #fafafa; border-top: 1px solid #e0e0e0;
+}
+.bracket-header-bar {
+  background: linear-gradient(135deg, #1a237e, #303f9f);
+  padding: 16px; color: #fff; text-align: center;
+}
+.bracket-header-bar h2 { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+.bracket-header-bar p { font-size: 12px; opacity: 0.8; }
+.bracket-legend {
+  display: flex; justify-content: center; gap: 16px; padding: 8px 16px;
+  font-size: 11px; color: #666; background: #fff; border-bottom: 1px solid #eee;
+}
+.bracket-legend span { display: flex; align-items: center; gap: 4px; }
+.legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+/* 动画 */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.fade-in { animation: fadeIn .3s ease forwards; }
+@keyframes popIn { 0% { opacity: 0; transform: scale(0.8); } 70% { transform: scale(1.05); } 100% { opacity: 1; transform: scale(1); } }
+.pop-in { animation: popIn .4s ease forwards; }
+.confetti-piece { position: fixed; width: 8px; height: 8px; border-radius: 2px; z-index: 200; animation: confettiFall 3s ease-out forwards; }
+@keyframes confettiFall { 0% { opacity: 1; transform: translateY(0) rotate(0deg); } 100% { opacity: 0; transform: translateY(100vh) rotate(720deg); } }
+</style>
+</head>
+<body>
+
+<div id="page-home" class="page active">
+  <div class="navbar"><div style="width:60px"></div><div class="navbar-title">五月天极限二选一</div><div style="width:60px"></div></div>
+  <div class="home-hero">
+    <h1>极限二选一</h1>
+    <div class="subtitle">五月天九张专辑作品 · 按首发年份 · 逐轮淘汰</div>
+    <div><span class="tag">单败淘汰</span><span class="tag">同专辑PK</span><span class="tag">跨专辑晋级</span></div>
+    <div class="home-stats"><span><em class="num">9</em>张专辑</span><span><em class="num">115</em>首曲目</span><span><em class="num">1</em>位冠军</span></div>
+  </div>
+  <div class="album-list" id="album-list"></div>
+  <button class="start-btn" onclick="startTournament()">开始投票</button>
+</div>
+
+<div id="page-battle" class="page">
+  <div class="navbar"><div class="navbar-back" onclick="goHome()">← 返回</div><div class="navbar-title" id="battle-nav-title"></div><div style="width:50px"></div></div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+  <div class="battle-container" id="battle-container"></div>
+</div>
+
+<div id="page-result" class="page">
+  <div class="navbar"><div class="navbar-back" onclick="goHome()">← 首页</div><div class="navbar-title">最终结果</div><div style="width:50px"></div></div>
+  <div id="result-content"></div>
+</div>
+
+<div id="page-bracket" class="page">
+  <div class="navbar"><div class="navbar-back" onclick="showPage('result')">← 结果</div><div class="navbar-title">晋级路线图</div><div style="width:50px"></div></div>
+  <div id="bracket-content"></div>
+</div>
+
+<script>
+const albums = [
+  { name:'第一张创作专辑', year:1999, color:'#e53935', songs:['疯狂世界','拥抱','透露','生活','爱情的模样','嘿！我要走了','轧车','志明与春娇','HoSee','黑白讲','I Love You 无望','风若吹'] },
+  { name:'爱情万岁', year:2000, color:'#d81b60', songs:['为什么（今日的爱情）','终结孤单','明白','心中无别人','有你的将来','憨人','叫我第一名','雨眠','罗密欧与朱丽叶','温柔','爱情万岁','反而'] },
+  { name:'人生海海', year:2001, color:'#8e24aa', songs:['一颗苹果','能不能不要说','好不好','相信','OK啦','借问众神明','永远的永远','彩虹','啾啾啾','纯真','候鸟','人生海海'] },
+  { name:'时光机', year:2003, color:'#5e35b1', songs:['轻功','恒星的恒心','雌雄同体','阿姆斯壮','而我知道','赌神','别惹我','九号球','武装','时光机','我们','在这一秒','生命有一种绝对','王子面'] },
+  { name:'神的孩子都在跳舞', year:2004, color:'#3949ab', songs:['孙悟空','倔强','垃圾车','小护士','让我照顾你','约翰蓝侬','回来吧','错错错','晚安，地球人','超人','圣诞夜惊魂','垃圾车（朋友版）','听不到','温柔（还你自由版）'] },
+  { name:'为爱而生', year:2006, color:'#1e88e5', songs:['Enrich Your Life','为爱而生','天使','我又初恋了','香水','摩托车日记','最重要的小事','快乐很伟大','忘词','宠上天','米老鼠','一千个世纪'] },
+  { name:'后青春期的诗', year:2008, color:'#00acc1', songs:['突然好想你','生存以上 生活以下','你不是真正的快乐','爆肝','噢买尬','出头天','我心中尚未崩坏的地方','春天的呐喊','夜访吸血鬼','如烟','后青春期的诗','笑忘歌'] },
+  { name:'第二人生', year:2011, color:'#00897b', songs:['有些事现在不做一辈子都不会做了','我不愿让你一个人','星空','洗衣机','三个傻瓜','歪腰','干杯','仓颉','2012','第二人生','诺亚方舟','明日','OAOA','T1213121'] },
+  { name:'自传', year:2016, color:'#43a047', songs:['如果我们不曾相遇','成名在望','好好','兄弟','人生有限公司','后来的我们','顽固','派对动物','最好的一天','少年他的奇幻漂流','终于结束的起点','任意门','转眼'] }
+];
+
+let state = {
+  phase:'home', currentAlbumIndex:0, albumChampions:[],
+  currentRound:[], currentMatchups:[], currentMatchupIndex:0,
+  selectedSong:null, totalMatchups:0, completedMatchups:0,
+  eliminatedSongs:[], crossRoundNum:0,
+  bracketData:{ albumBrackets:[], crossBrackets:[] },
+  _currentAlbumBracket:null,
+};
+
+function renderHome() {
+  document.getElementById('album-list').innerHTML = albums.map(a => `
+    <div class="album-card">
+      <div class="album-icon" style="background:${a.color}">${a.year%100}</div>
+      <div class="album-info"><div class="album-name">${a.name}</div><div class="album-meta">${a.year}年 · ${a.songs.length}首</div></div>
+      <div class="album-arrow">›</div>
+    </div>`).join('');
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+}
+
+function goHome() {
+  state = { phase:'home', currentAlbumIndex:0, albumChampions:[], currentRound:[], currentMatchups:[], currentMatchupIndex:0, selectedSong:null, totalMatchups:0, completedMatchups:0, eliminatedSongs:[], crossRoundNum:0, bracketData:{albumBrackets:[],crossBrackets:[]}, _currentAlbumBracket:null };
+  showPage('home');
+}
+
+function startTournament() {
+  state.phase='intra-album'; state.currentAlbumIndex=0; state.albumChampions=[]; state.eliminatedSongs=[];
+  state.bracketData={albumBrackets:[],crossBrackets:[]};
+  startAlbumTournament(0);
+}
+
+function startAlbumTournament(idx) {
+  if (idx >= albums.length) { startCrossAlbumTournament(); return; }
+  const album = albums[idx];
+  state.currentAlbumIndex = idx;
+  state.currentRound = shuffleArray(album.songs.map(s => ({name:s, album:album.name, albumColor:album.color})));
+  state._currentAlbumBracket = { albumName:album.name, albumColor:album.color, rounds:[] };
+  prepareRound(); renderBattle();
+}
+
+function prepareRound() {
+  const r = state.currentRound, mu = [];
+  for (let i=0; i<r.length-1; i+=2) mu.push([r[i], r[i+1]]);
+  if (r.length%2===1) mu.push([r[r.length-1], null]);
+  state.currentMatchups=mu; state.currentMatchupIndex=0; state.selectedSong=null;
+  state.totalMatchups=mu.filter(m=>m[1]!==null).length; state.completedMatchups=0;
+}
+
+function renderBattle() {
+  showPage('battle');
+  const album=albums[state.currentAlbumIndex], isCross=state.phase==='cross-album';
+  document.getElementById('battle-nav-title').textContent = isCross ? `跨专辑PK · 第${state.crossRoundNum}轮` : `${album.name} · 专辑内PK`;
+  const totalA=albums.length;
+  let progress = isCross ? 0.5+(state.crossRoundNum/5)*0.5 : (state.currentAlbumIndex/totalA)*0.5;
+  document.getElementById('progress-fill').style.width = (progress*100)+'%';
+  renderCurrentMatchup();
+}
+
+function renderCurrentMatchup() {
+  const c = document.getElementById('battle-container');
+  const isCross=state.phase==='cross-album', album=albums[state.currentAlbumIndex];
+  if (state.currentMatchupIndex >= state.currentMatchups.length) { advanceToNextRound(); return; }
+  const mu = state.currentMatchups[state.currentMatchupIndex], isBye = mu[1]===null;
+  const rem = state.currentRound.length;
+  const ri = isCross ? `跨专辑第${state.crossRoundNum}轮 · 剩余${rem}首` : `${album.name} · 剩余${rem}首`;
+  if (isBye) {
+    c.innerHTML = `<div class="battle-round-info">${ri}</div><div class="bye-card fade-in"><div class="song-name">${mu[0].name}</div><div class="bye-text">轮空自动晋级到下一轮</div></div><button class="next-btn" onclick="handleByeAdvance()">继续</button>`;
+  } else {
+    const s1=mu[0], s2=mu[1], sel=state.selectedSong;
+    c.innerHTML = `<div class="battle-round-info">${ri} · 第${state.completedMatchups+1}/${state.totalMatchups}组对决</div>
+      <div class="vs-card fade-in">
+        <div class="song-option ${sel===s1.name?'selected':''}" onclick="selectSong('${esc(s1.name)}')"><div class="album-tag" style="background:${s1.albumColor}22;color:${s1.albumColor}">${s1.album}</div><div class="song-name">${s1.name}</div></div>
+        <div class="vs-divider">VS</div>
+        <div class="song-option ${sel===s2.name?'selected':''}" onclick="selectSong('${esc(s2.name)}')"><div class="album-tag" style="background:${s2.albumColor}22;color:${s2.albumColor}">${s2.album}</div><div class="song-name">${s2.name}</div></div>
+      </div><button class="next-btn" ${!sel?'disabled':''} onclick="confirmSelection()">确认选择</button>`;
+  }
+}
+
+function esc(s) { return s.replace(/'/g,"\\'").replace(/"/g,'\\"'); }
+function selectSong(n) { state.selectedSong=n; renderCurrentMatchup(); }
+
+function saveBracketRecord(rec) {
+  if (state.phase==='intra-album') {
+    const b=state._currentAlbumBracket;
+    if (!b.rounds.length||b._roundClosed) { b.rounds.push([]); b._roundClosed=false; }
+    b.rounds[b.rounds.length-1].push(rec);
+  } else {
+    const cb=state.bracketData.crossBrackets;
+    if (!cb.length||cb._roundClosed) { cb.push([]); cb._roundClosed=false; }
+    cb[cb.length-1].push(rec);
+  }
+}
+function closeCurrentBracketRound() {
+  if (state.phase==='intra-album') state._currentAlbumBracket._roundClosed=true;
+  else state.bracketData.crossBrackets._roundClosed=true;
+}
+
+function handleByeAdvance() {
+  const mu=state.currentMatchups[state.currentMatchupIndex];
+  saveBracketRecord({s1:mu[0],s2:null,winner:mu[0],loser:null,isBye:true});
+  state.currentMatchupIndex++; state.selectedSong=null; renderCurrentMatchup();
+}
+
+function confirmSelection() {
+  if (!state.selectedSong) return;
+  const mu=state.currentMatchups[state.currentMatchupIndex];
+  const w=mu[0].name===state.selectedSong?mu[0]:mu[1], l=mu[0].name===state.selectedSong?mu[1]:mu[0];
+  saveBracketRecord({s1:mu[0],s2:mu[1],winner:w,loser:l,isBye:false});
+  mu.winner=w; mu.loser=l; state.eliminatedSongs.push(l);
+  state.completedMatchups++; state.currentMatchupIndex++; state.selectedSong=null;
+  const totalA=albums.length, ap=state.currentAlbumIndex/totalA, rp=state.completedMatchups/state.totalMatchups;
+  let progress = state.phase==='cross-album' ? 0.5+(state.crossRoundNum/5)*0.5 : (ap+rp/totalA)*0.5;
+  document.getElementById('progress-fill').style.width = (Math.min(progress,1)*100)+'%';
+  renderCurrentMatchup();
+}
+
+function advanceToNextRound() {
+  closeCurrentBracketRound();
+  const winners=[];
+  for (const mu of state.currentMatchups) {
+    if (mu[1]===null) winners.push(mu[0]);
+    else if (mu.winner) winners.push(mu.winner);
+  }
+  if (winners.length===1) {
+    if (state.phase==='intra-album') {
+      state.albumChampions.push(winners[0]);
+      const b=state._currentAlbumBracket; b.champion=winners[0]; delete b._roundClosed;
+      state.bracketData.albumBrackets.push(b);
+      startAlbumTournament(state.currentAlbumIndex+1);
+    } else {
+      state.finalChampion=winners[0]; delete state.bracketData.crossBrackets._roundClosed;
+      showResult();
+    }
+  } else {
+    state.currentRound=winners;
+    if (state.phase==='cross-album') state.crossRoundNum++;
+    prepareRound(); renderBattle();
+  }
+}
+
+function startCrossAlbumTournament() {
+  state.phase='cross-album'; state.crossRoundNum=1;
+  state.currentRound=shuffleArray([...state.albumChampions]);
+  state.bracketData.crossBrackets=[]; prepareRound(); renderBattle();
+}
+
+function showResult() {
+  showPage('result'); launchConfetti();
+  const ch=state.finalChampion;
+  document.getElementById('result-content').innerHTML = `
+    <div class="result-hero pop-in"><div class="crown">👑</div><div class="champion-name">${ch.name}</div><div class="champion-album">🏆 ${ch.album}</div><div style="font-size:13px;opacity:0.8;margin-top:8px">在${state.eliminatedSongs.length+1}首曲目中脱颖而出</div></div>
+    <div class="result-section"><h3>🏅 各专辑代表曲目</h3>${state.albumChampions.map((c,i)=>`<div class="album-champion-card fade-in" style="animation-delay:${i*0.05}s"><div class="rank ${i<3?'gold':''}">${i+1}</div><div class="info"><div class="song">${c.name}</div><div class="album">${c.album}</div></div></div>`).join('')}</div>
+    <div class="result-section"><h3>💀 淘汰顺序（倒序）</h3><div class="history-songs" style="padding:8px 0">${[...state.eliminatedSongs].reverse().slice(0,20).map(s=>`<span class="history-chip">${s.name}</span>`).join('')}${state.eliminatedSongs.length>20?`<span class="history-chip">...等${state.eliminatedSongs.length}首</span>`:''}</div></div>
+    <button class="bracket-btn" onclick="showBracketPage()">📊 查看完整晋级路线图</button>
+    <button class="restart-btn" onclick="goHome()">重新开始</button>`;
+}
+
+// ==================== 统一晋级路线图 ====================
+function showBracketPage() {
+  showPage('bracket');
+  const champName = state.finalChampion.name;
+  const champAlbum = state.finalChampion.album;
+
+  // 1) 构建统一 bracket 列数据
+  const bracket = buildUnifiedBracket();
+  // 2) 渲染
+  const container = document.getElementById('bracket-content');
+  container.innerHTML = renderUnifiedBracket(bracket, champName);
+}
+
+function buildUnifiedBracket() {
+  const STEP = 22;  // 每个y单位的像素高度（适中布局）
+  const columns = [];
+
+  // 列0：所有初始歌曲（按专辑分组，按matchup顺序排列）
+  const col0Slots = [];
+  const albumRanges = [];
+  let yIdx = 0;
+  for (const ab of state.bracketData.albumBrackets) {
+    const startY = yIdx;
+    const r0 = ab.rounds[0];
+    for (const m of r0) {
+      col0Slots.push({ name:m.s1.name, album:ab.albumName, albumColor:ab.albumColor, y:yIdx });
+      yIdx++;
+      if (m.s2) {
+        col0Slots.push({ name:m.s2.name, album:ab.albumName, albumColor:ab.albumColor, y:yIdx });
+        yIdx++;
+      }
+    }
+    albumRanges.push({ name:ab.albumName, color:ab.albumColor, startY, endY:yIdx-1 });
+  }
+  columns.push({ label:'全部曲目', slots:col0Slots, connections:[], albumRanges });
+
+  // 专辑内轮次
+  const maxIR = Math.max(...state.bracketData.albumBrackets.map(b=>b.rounds.length));
+  for (let ri=0; ri<maxIR; ri++) {
+    const prev = columns[columns.length-1].slots;
+    const newSlots = [], conns = [];
+    for (const ab of state.bracketData.albumBrackets) {
+      if (ri >= ab.rounds.length) continue;
+      for (const m of ab.rounds[ri]) {
+        const s1p = prev.find(s=>s.name===m.s1.name);
+        const s2p = m.s2 ? prev.find(s=>s.name===m.s2.name) : null;
+        let wy;
+        if (m.isBye) { wy=s1p.y; conns.push({fy1:s1p.y,fy2:null,ty:wy,isBye:true,wn:m.winner.name}); }
+        else { wy=(s1p.y+s2p.y)/2; conns.push({fy1:s1p.y,fy2:s2p.y,ty:wy,isBye:false,wn:m.winner.name,ln:m.loser.name}); }
+        newSlots.push({ name:m.winner.name, album:m.winner.album, albumColor:m.winner.albumColor, y:wy });
+      }
+    }
+    newSlots.sort((a,b)=>a.y-b.y);
+    const label = ri===maxIR-1 ? '专辑冠军' : `R${ri+1}`;
+    columns.push({ label, slots:newSlots, connections:conns });
+  }
+
+  // 跨专辑轮次 —— 重新分配y坐标，与专辑内y解耦
+  // 先收集9个专辑代表，按shuffle后的跨R1配对顺序排列
+  const crossR0 = state.bracketData.crossBrackets[0]; // 跨专辑第一轮
+  // 建立跨专辑初始列（跨R0输入列），9个代表紧凑排列
+  let crossY = 0;
+  const crossInputSlots = [];  // 跨专辑的"输入列"（对应9个专辑代表）
+  const repToCrossY = new Map(); // 专辑代表名 → 跨专辑y坐标
+  for (const m of crossR0) {
+    if (!repToCrossY.has(m.s1.name)) {
+      repToCrossY.set(m.s1.name, crossY);
+      crossInputSlots.push({ name:m.s1.name, album:m.s1.album, albumColor:m.s1.albumColor, y:crossY });
+      crossY++;
+    }
+    if (m.s2 && !repToCrossY.has(m.s2.name)) {
+      repToCrossY.set(m.s2.name, crossY);
+      crossInputSlots.push({ name:m.s2.name, album:m.s2.album, albumColor:m.s2.albumColor, y:crossY });
+      crossY++;
+    }
+  }
+
+  // 在"专辑代表"列和跨专辑之间加过渡连接列
+  // connections 从专辑代表的y → 跨专辑输入的y
+  const transConns = [];
+  const repSlots = columns[columns.length-1].slots; // 专辑代表列
+  for (const rs of repSlots) {
+    const cy = repToCrossY.get(rs.name);
+    if (cy !== undefined) {
+      transConns.push({ fy1: rs.y, fy2: null, ty: cy, isBye: false, wn: rs.name, isTransition: true });
+    }
+  }
+  // 按跨专辑y排序
+  crossInputSlots.sort((a,b)=>a.y-b.y);
+  // 添加过渡列（标签"代表"）
+  const lastAlbumColLabel = columns[columns.length-1].label;
+  // 不加额外列，而是把过渡连接线作为跨专辑第一列的connections的一部分
+  // 我们把跨专辑输入列作为"跨R0"列插入
+  columns.push({ label:'代表', slots:crossInputSlots, connections:transConns, albumRanges:[] });
+
+  // 跨专辑各轮次，y坐标基于跨专辑输入列计算
+  for (let ri=0; ri<state.bracketData.crossBrackets.length; ri++) {
+    const prev = columns[columns.length-1].slots;
+    const round = state.bracketData.crossBrackets[ri];
+    const newSlots = [], conns = [];
+    for (const m of round) {
+      const s1p = prev.find(s=>s.name===m.s1.name);
+      const s2p = m.s2 ? prev.find(s=>s.name===m.s2.name) : null;
+      let wy;
+      if (m.isBye) { wy=s1p.y; conns.push({fy1:s1p.y,fy2:null,ty:wy,isBye:true,wn:m.winner.name}); }
+      else { wy=(s1p.y+s2p.y)/2; conns.push({fy1:s1p.y,fy2:s2p.y,ty:wy,isBye:false,wn:m.winner.name,ln:m.loser.name}); }
+      newSlots.push({ name:m.winner.name, album:m.winner.album, albumColor:m.winner.albumColor, y:wy });
+    }
+    newSlots.sort((a,b)=>a.y-b.y);
+    const isLast = ri===state.bracketData.crossBrackets.length-1 && newSlots.length===1;
+    const label = isLast ? '👑' : `跨R${ri+1}`;
+    columns.push({ label, slots:newSlots, connections:conns });
+  }
+
+  // 更新totalY：取专辑内y和跨专辑y的最大值
+  const maxAlbumY = yIdx;
+  const maxCrossY = crossY;
+  const totalY = Math.max(maxAlbumY, maxCrossY);
+
+  return { columns, step:STEP, totalY:yIdx, albumRanges };
+}
+
+function renderUnifiedBracket(bracket, champName) {
+  const { columns, step, totalY, albumRanges } = bracket;
+  const SLOT_H = 20, SLOT_PAD = 6, COL_GAP = 36;
+  const COL0_W = 140, COL_W = 112;
+  const totalH = totalY * step + 60;  // 额外留白
+
+  // 计算每列的x起始位置
+  const colX = [];
+  let cx = 0;
+  for (let i=0; i<columns.length; i++) {
+    colX.push(cx);
+    cx += (i===0 ? COL0_W : COL_W) + COL_GAP;
+  }
+  const totalW = cx;
+
+  // 构建 champion path set（冠军从第1轮到最终的完整晋级路径）
+  // pathSet: 冠歌在各轮（专辑内+跨专辑）所有对决中作为winner的连接线都应高亮
+  // 同时收集冠军击败的对手名，用于在col0中标记"被冠军淘汰"
+  const pathSet = new Set();
+  const beatenByChamp = new Set(); // 被冠军直接击败的对手
+  pathSet.add(champName);
+
+  // 专辑内：追踪冠军在每一轮的winner记录
+  for (const ab of state.bracketData.albumBrackets) {
+    // 只处理冠军所在的专辑
+    if (ab.champion && ab.champion.name === champName) {
+      for (const round of ab.rounds) {
+        for (const m of round) {
+          if (m.winner && m.winner.name === champName && m.loser) {
+            beatenByChamp.add(m.loser.name);
+          }
+        }
+      }
+    } else {
+      // 非冠军专辑：该专辑冠军被冠军在跨专辑阶段击败也算
+    }
+  }
+
+  // 跨专辑：追踪冠军在跨专辑各轮的winner记录
+  for (const round of state.bracketData.crossBrackets) {
+    for (const m of round) {
+      if (m.winner && m.winner.name === champName && m.loser) {
+        beatenByChamp.add(m.loser.name);
+      }
+    }
+  }
+
+  // 判断哪些连接线在冠军路径上
+  // 规则：如果winner是冠军名，该连接线在冠军路径上
+  // 对于过渡连接线：如果wn是冠军名，也在路径上
+  function connOnPath(conn) { return conn.wn === champName; }
+
+  // 判断col0中的歌是否是最终被淘汰的（不出现在任何后续列的slot中）
+  // 需要遍历所有后续列
+  function isEliminatedInCol0(slotName, startCol) {
+    for (let ci = startCol + 1; ci < columns.length; ci++) {
+      if (columns[ci].slots.some(s => s.name === slotName)) return false;
+    }
+    return true;
+  }
+
+  // ---- HTML 渲染 ----
+  let html = `
+    <div class="bracket-header-bar">
+      <h2>完整晋级路线图</h2>
+      <p>👑 ${champName}（${state.finalChampion.album}）· 共${totalY}首 → ${columns.length-1}轮淘汰</p>
+    </div>
+    <div class="bracket-legend" style="flex-wrap:wrap">
+      <span><span class="legend-dot" style="background:#1a237e"></span>晋级</span>
+      <span><span class="legend-dot" style="background:#ddd"></span>淘汰</span>
+      <span><span class="legend-dot" style="background:#f9a825"></span>冠军之路</span>
+      <span><span class="legend-dot" style="background:#f9a825;border:1px dashed #999"></span>被冠军淘汰</span>
+      <span style="margin-left:auto;gap:6px">
+        <button onclick="zoomBracket(-1)" style="border:1px solid #ccc;background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer;font-size:12px">−</button>
+        <span id="zoom-label" style="font-size:11px;min-width:30px;text-align:center;display:inline-block">100%</span>
+        <button onclick="zoomBracket(1)" style="border:1px solid #ccc;background:#fff;border-radius:4px;padding:1px 8px;cursor:pointer;font-size:12px">+</button>
+      </span>
+    </div>
+    <div class="bracket-viewport" style="height:calc(100vh - 140px)">
+      <div style="position:relative;width:${totalW}px;height:${totalH}px;margin:16px 12px 24px;background:repeating-linear-gradient(0deg,transparent,transparent ${step-1}px,#f0f0f0 ${step-1}px,#f0f0f0 ${step}px)">`;
+
+  // 专辑颜色条（加宽+圆角）
+  for (const ar of albumRanges) {
+    const top = ar.startY * step, h = (ar.endY - ar.startY + 1) * step;
+    html += `<div style="position:absolute;left:0;top:${top}px;width:4px;height:${h}px;background:${ar.color};border-radius:2px;opacity:0.85"></div>`;
+  }
+
+  // 专辑分隔线
+  for (let i=0; i<albumRanges.length-1; i++) {
+    const ar = albumRanges[i];
+    const divY = (ar.endY + 1) * step + 10;
+    html += `<div style="position:absolute;left:8px;top:${divY}px;width:${COL0_W-8}px;height:1px;background:#e0e0e0"></div>`;
+  }
+
+  // 列标题
+  for (let ci=0; ci<columns.length; ci++) {
+    const col = columns[ci], x = colX[ci], w = ci===0 ? COL0_W : COL_W;
+    html += `<div style="position:absolute;left:${x}px;top:0;width:${w}px;text-align:center;font-size:11px;color:#888;font-weight:600;line-height:24px;letter-spacing:0.5px">${col.label}</div>`;
+  }
+
+  // Slot 渲染
+  for (let ci=0; ci<columns.length; ci++) {
+    const col = columns[ci], x = colX[ci], w = ci===0 ? COL0_W : COL_W;
+    const isCol0 = ci === 0;
+    const isLastCol = ci === columns.length - 1;
+
+    for (const slot of col.slots) {
+      const top = slot.y * step + 28;  // +28 给列标题留空
+      const isChamp = isLastCol && col.slots.length === 1;
+      const onPath = pathSet.has(slot.name);
+
+      // 判断是否被淘汰（该名字不出现在任何后续列的slots中）
+      let isLoser = false;
+      if (!isChamp) {
+        isLoser = isEliminatedInCol0(slot.name, ci);
+      }
+
+      // 判断是否被冠军直接淘汰（特殊标记）
+      const beatenDirectly = beatenByChamp.has(slot.name);
+
+      let bg, fg, fw, border, shadow, textDecoration;
+      if (isChamp) {
+        bg = '#1a237e'; fg = '#fff'; fw = '700'; border = '2px solid #f9a825'; shadow = '0 0 12px rgba(249,168,37,0.5)'; textDecoration = 'none';
+      } else if (onPath && !isLoser) {
+        // 冠军路径上的晋级slot：橙色边框+浅蓝背景+微光
+        bg = '#e8eaf6'; fg = '#1a237e'; fw = '600'; border = '1.5px solid #f9a825'; shadow = '0 0 6px rgba(249,168,37,0.3)'; textDecoration = 'none';
+      } else if (isLoser && beatenDirectly) {
+        // 被冠军直接淘汰的对手：浅灰+删除线+淡橙色边框
+        bg = '#fafafa'; fg = '#999'; fw = '400'; border = '1px solid #f9a82544'; shadow = 'none'; textDecoration = 'line-through';
+      } else if (isLoser) {
+        bg = '#f5f5f5'; fg = '#ccc'; fw = '400'; border = 'none'; shadow = 'none'; textDecoration = 'line-through';
+      } else {
+        bg = '#e8eaf6'; fg = '#1a237e'; fw = '500'; border = 'none'; shadow = 'none'; textDecoration = 'none';
+      }
+
+      // 冠军路径slot加小皇冠标记
+      const pathMark = (onPath && !isLoser && !isChamp) ? '<span style="color:#f9a825;font-size:8px;margin-right:2px">★</span>' : '';
+      const champMark = isChamp ? '<span style="color:#f9a825;font-size:9px;margin-right:2px">👑</span>' : '';
+
+      html += `<div style="position:absolute;left:${x+SLOT_PAD}px;top:${top}px;width:${w-SLOT_PAD*2}px;height:${SLOT_H}px;line-height:${SLOT_H}px;font-size:${isCol0?'10':'11'}px;background:${bg};color:${fg};font-weight:${fw};border-radius:3px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:${border};box-shadow:${shadow};text-decoration:${textDecoration}" title="${slot.name} · ${slot.album}">${champMark}${pathMark}${slot.name}</div>`;
+    }
+  }
+
+  // SVG 连接线
+  html += `<svg style="position:absolute;left:0;top:0;width:${totalW}px;height:${totalH}px;pointer-events:none;overflow:visible" xmlns="http://www.w3.org/2000/svg">`;
+
+  for (let ci=1; ci<columns.length; ci++) {
+    const col = columns[ci];
+    const prevX = colX[ci-1] + (ci-1===0 ? COL0_W : COL_W);  // 前一列右边缘
+    const curX = colX[ci];  // 当前列左边缘
+    const midX = (prevX + curX) / 2;  // 连线中点x
+
+    for (const conn of col.connections) {
+      const y1px = conn.fy1 * step + 28 + SLOT_H / 2;
+      const ywpx = conn.ty * step + 28 + SLOT_H / 2;
+      const onP = connOnPath(conn);
+      const strokeColor = onP ? '#f9a825' : '#d5d5d5';
+      const strokeW = onP ? 2.0 : 0.7;
+
+      if (conn.isTransition) {
+        // 过渡连接：从专辑冠军y位置 → 代表列y位置，用贝塞尔曲线
+        const tStroke = onP ? '#f9a825' : '#bbb';
+        const tWidth = onP ? 2.0 : 0.9;
+        const cpx1 = prevX + (curX - prevX) * 0.35;
+        const cpx2 = prevX + (curX - prevX) * 0.65;
+        const dashArr = onP ? '6,3' : '5,4';
+        html += `<path d="M${prevX},${y1px} C${cpx1},${y1px} ${cpx2},${ywpx} ${curX+SLOT_PAD},${ywpx}" fill="none" stroke="${tStroke}" stroke-width="${tWidth}" stroke-dasharray="${dashArr}" ${onP ? 'stroke-linecap="round"' : ''}/>`;
+      } else if (conn.isBye) {
+        const dashArr = onP ? '5,3' : '3,3';
+        html += `<line x1="${prevX}" y1="${y1px}" x2="${curX+SLOT_PAD}" y2="${ywpx}" stroke="${strokeColor}" stroke-width="${strokeW}" stroke-dasharray="${dashArr}" ${onP ? 'stroke-linecap="round"' : ''}/>`;
+      } else {
+        const y2px = conn.fy2 * step + 28 + SLOT_H / 2;
+        html += `<line x1="${prevX}" y1="${y1px}" x2="${midX}" y2="${y1px}" stroke="${strokeColor}" stroke-width="${strokeW}" ${onP ? 'stroke-linecap="round"' : ''}/>`;
+        html += `<line x1="${prevX}" y1="${y2px}" x2="${midX}" y2="${y2px}" stroke="${strokeColor}" stroke-width="${strokeW}" ${onP ? 'stroke-linecap="round"' : ''}/>`;
+        html += `<line x1="${midX}" y1="${y1px}" x2="${midX}" y2="${y2px}" stroke="${strokeColor}" stroke-width="${strokeW}" ${onP ? 'stroke-linecap="round"' : ''}/>`;
+        html += `<line x1="${midX}" y1="${ywpx}" x2="${curX+SLOT_PAD}" y2="${ywpx}" stroke="${strokeColor}" stroke-width="${strokeW}" ${onP ? 'stroke-linecap="round"' : ''}/>`;
+      }
+    }
+  }
+
+  html += `</svg></div></div>`;
+  return html;
+}
+
+// ==================== 缩放控制 ====================
+let bracketZoom = 100;
+function zoomBracket(dir) {
+  bracketZoom = Math.max(30, Math.min(150, bracketZoom + dir * 20));
+  const inner = document.querySelector('.bracket-viewport > div');
+  if (inner) {
+    inner.style.transform = `scale(${bracketZoom/100})`;
+    inner.style.transformOrigin = 'top left';
+  }
+  const label = document.getElementById('zoom-label');
+  if (label) label.textContent = bracketZoom + '%';
+}
+
+// ==================== 工具函数 ====================
+function shuffleArray(arr) {
+  for (let i=arr.length-1; i>0; i--) { const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+  return arr;
+}
+function launchConfetti() {
+  const colors=['#e53935','#1e88e5','#43a047','#f9a825','#8e24aa','#00acc1','#ff7043'];
+  for (let i=0;i<40;i++) {
+    setTimeout(()=>{
+      const p=document.createElement('div'); p.className='confetti-piece';
+      p.style.left=Math.random()*100+'vw'; p.style.top=-10+'px';
+      p.style.background=colors[Math.floor(Math.random()*colors.length)];
+      p.style.animationDuration=(2+Math.random()*2)+'s';
+      p.style.width=(6+Math.random()*6)+'px'; p.style.height=(6+Math.random()*6)+'px';
+      document.body.appendChild(p); setTimeout(()=>p.remove(),4000);
+    },i*50);
+  }
+}
+
+renderHome();
+</script>
+</body>
+</html>
